@@ -1,10 +1,15 @@
-# AGQuotaMonitor
+<div align="center">
+  <img src="Desktop/Assets/app-icon.svg" width="84" height="84" alt="AGQuotaMonitor Icon" />
+  <h1>AGQuotaMonitor</h1>
+  <p>面向 Windows 10 / 11 的 <strong>Google Antigravity 订阅额度常驻监视器</strong></p>
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0C8F98.svg" alt="License: MIT" /></a>
+    <a href="#环境要求"><img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4.svg" alt="Platform: Windows" /></a>
+    <a href="https://dotnet.microsoft.com/download/dotnet/10.0"><img src="https://img.shields.io/badge/.NET-10.0-512BD4.svg" alt="Runtime: .NET 10" /></a>
+  </p>
+</div>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-0C8F98.svg)](LICENSE)
-[![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4.svg)](#环境要求)
-[![Runtime: .NET 10](https://img.shields.io/badge/.NET-10.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
-
-面向 Windows 10 / 11 的 **Google Antigravity 订阅额度常驻监视器**。基于 `.NET 10` 与原生 `WPF` 构建，提供系统托盘常驻、Windows 任务栏嵌入式双行小组件、低额度分级提醒、外网/代理连通性预检，以及适配新版授权码机制的应用内重登闭环。
+基于 `.NET 10` 与原生 `WPF` 构建，提供系统托盘常驻、Windows 任务栏嵌入式双行小组件、低额度分级提醒、外网/代理连通性预检，以及适配新版授权码机制的应用内重登闭环。
 
 ---
 
@@ -37,14 +42,14 @@
 
 下载或运行仓库内置的单文件便携版 **[portable/AGQuotaMonitor.exe](portable/AGQuotaMonitor.exe)** 即可启动。
 
-| 操作 / 快捷键 | 说明 |
-| --- | --- |
-| 双击 `AGQuotaMonitor.exe` | 打开主面板并读取当前额度 |
-| `AGQuotaMonitor.exe --tray` | 静默启动到系统托盘（开机自启默认使用此参数） |
-| 最小化 / 点击窗口关闭按钮 | 隐藏窗口并收进系统托盘继续后台监测（托盘右键「退出」才彻底关闭） |
-| `F5` / `Ctrl + R` | 立即手动刷新额度 |
-| `Ctrl + 1` / `Ctrl + 2` | 在「当前额度」与「设置」标签页之间切换 |
-| `Esc` | 将主面板收进系统托盘 |
+| 操作 / 快捷键               | 说明                                                             |
+| --------------------------- | ---------------------------------------------------------------- |
+| 双击 `AGQuotaMonitor.exe`   | 打开主面板并读取当前额度                                         |
+| `AGQuotaMonitor.exe --tray` | 静默启动到系统托盘（开机自启默认使用此参数）                     |
+| 最小化 / 点击窗口关闭按钮   | 隐藏窗口并收进系统托盘继续后台监测（托盘右键「退出」才彻底关闭） |
+| `F5` / `Ctrl + R`           | 立即手动刷新额度                                                 |
+| `Ctrl + 1` / `Ctrl + 2`     | 在「当前额度」与「设置」标签页之间切换                           |
+| `Esc`                       | 将主面板收进系统托盘                                             |
 
 ---
 
@@ -70,11 +75,12 @@
 开启后可获得按账号隔离的低额度系统提醒（`≤ 20%` 偏低、`≤ 5%` 紧急，恢复至 `25%` 以上重新武装），并在交互使用 CLI 的 **30 分钟内自动免除后台冷启动查询**。
 
 1. 在官方 `agy` 的配置文件（`~/.gemini/antigravity-cli/settings.json`）中添加 `statusLine` 转发配置（请将路径替换为你的实际 `AGQuotaMonitor.exe` 位置；若已有自定义状态栏脚本请自行串联而非直接覆盖）：
+
    ```json
    {
      "statusLine": {
        "type": "command",
-       "command": "\"C:\\Tools\\AGQuotaMonitor.exe\" --status-line"
+       "command": "\"Path\\to\\AGQuotaMonitor.exe\" --status-line"
      }
    }
    ```
@@ -108,6 +114,7 @@ QuotaMonitor/
 ### 本地数据存储
 
 运行配置与状态仅保存在当前用户目录 `%LocalAppData%\AntigravityQuotaMonitor\` 下：
+
 - `settings.json`：CLI 路径、开关项及任务栏位置/额度池配置
 - `history.db`：SQLite 限流冷却截止时间与按哈希账号区分的告警阶段记录
 - `statusline.json`：状态栏桥接器原子写入的最新采样快照
