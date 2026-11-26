@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>false</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>AGQuotaMonitor</AssemblyName>
+    <Product>AGQuotaMonitor</Product>
+    <AssemblyTitle>AGQuotaMonitor</AssemblyTitle>
+    <ApplicationIcon>Assets/QuotaMonitor.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>QuotaMonitor.Desktop</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets/QuotaMonitor.ico;Assets/tray-dark.ico;Assets/tray-light.ico;Assets/header-mark.png" />
+    <ProjectReference Include="../Core/Core.csproj" />
+  </ItemGroup>
+</Project>
