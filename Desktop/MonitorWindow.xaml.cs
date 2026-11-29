@@ -64,6 +64,7 @@ public partial class MonitorWindow : Window
     }
     private record Row(string Title, string Subtitle, string Window, string Remaining,
         string Status, string Severity, Brush Brush, Brush Tint, Brush Bar, double Percent,
+        Visibility PaceVisibility, GridLength PaceLeft, GridLength PaceRight, string? PaceHint,
         string Reset, string Source, string Sample, string Detail);
     private record PeriodChoice(string? Id)
     {
@@ -420,8 +421,12 @@ public partial class MonitorWindow : Window
             .Select(b => MakeRow(s, b, now))).ToArray();
         if (!rows.SequenceEqual(rendered))
         {
+            var selectedRow = QuotaList.SelectedItem as Row;
             QuotaList.ItemsSource = rows;
             rendered = rows;
+            if (selectedRow is not null)
+                QuotaList.SelectedItem = rows.FirstOrDefault(r =>
+                    r.Title == selectedRow.Title && r.Source == selectedRow.Source && r.Window == selectedRow.Window);
         }
         var showEmpty = rows.Length == 0;
         EmptyQuota.Visibility = showEmpty ? Visibility.Visible : Visibility.Collapsed;
@@ -523,6 +528,24 @@ public partial class MonitorWindow : Window
             _ => OkTint
         };
         var percent = b.Fraction is { } pct ? Math.Clamp(pct * 100, 0, 100) : 0;
+        var evenPace = QuotaPace.EvenPaceRemaining(b, s.Observed, now, SnapshotMaxAge(s));
+        var paceVisibility = evenPace is not null ? Visibility.Visible : Visibility.Collapsed;
+        // Quantize to 0.5% steps (<1px on the 150px bar) so the 2s timer does not rebind rows unnecessarily.
+        var pacePercent = evenPace is { } pace
+            ? Math.Clamp(Math.Round(pace * 200, MidpointRounding.AwayFromZero) / 2.0, 0, 100)
+            : 0;
+        var paceLeft = new GridLength(pacePercent, GridUnitType.Star);
+        var paceRight = new GridLength(100 - pacePercent, GridUnitType.Star);
+        string? paceHint = null;
+        if (evenPace is not null && b.Fraction is { } actualFraction)
+        {
+            var diff = Math.Round(actualFraction * 100 - pacePercent, 1);
+            paceHint = diff <= -2.0
+                ? $"均匀消耗参考：剩余 {pacePercent:0.#}%（消耗偏快，低于参考 {Math.Abs(diff):0.#}%）"
+                : diff >= 2.0
+                    ? $"均匀消耗参考：剩余 {pacePercent:0.#}%（消耗较慢，高于参考 {diff:0.#}%）"
+                    : $"均匀消耗参考：剩余 {pacePercent:0.#}%（接近均匀节奏）";
+        }
         // A healthy row keeps ink for its number but gets a soft slate bar, so
         // the table does not read as a row of black blocks.
         var bar = severity == "ok" ? OkBar : brush;
@@ -531,9 +554,10 @@ public partial class MonitorWindow : Window
         var subtitle = b.Models is { Length: > 0 } models ? $"含 {models}" :
             b.Disabled ? "官方报告标记为禁用" : b.Unit is { Length: > 0 } unit ? $"计量单位 {unit}" : "共享额度池";
         var detail = $"{b.Group}\n{b.Name}\n{(b.Models is null ? "" : $"模型：{b.Models}\n")}" +
-            $"{Identity(s)}\n状态：{status}\n采样：{Date(observed)}\n周期：{Period(b.Window)}";
+            $"{Identity(s)}\n状态：{status}\n采样：{Date(observed)}\n周期：{Period(b.Window)}" +
+            (paceHint is null ? "" : $"\n{paceHint}");
         return new($"{b.Group} · {b.Name}", subtitle, Period(b.Window), remaining, status, severity, brush, tint, bar, percent,
-            reset, s.Source, $"采样 {Clock(observed)}", detail);
+            paceVisibility, paceLeft, paceRight, paceHint, reset, s.Source, $"采样 {Clock(observed)}", detail);
     }
 
     private static string Identity(Snapshot snapshot) => snapshot.Account is null ? "账号未核验" :

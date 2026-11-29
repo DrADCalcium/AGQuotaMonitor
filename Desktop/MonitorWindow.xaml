@@ -301,13 +301,24 @@
                                   Margin="10,0,0,0" Background="#EFF3F7">
                             <TextBlock Text="{Binding Window}" FontSize="11" Foreground="{StaticResource InkSoft}"/>
                           </Border>
-                          <StackPanel Grid.Column="2" Margin="10,0,8,0" VerticalAlignment="Center">
+                          <StackPanel Grid.Column="2" Margin="10,0,8,0" VerticalAlignment="Center"
+                                      Background="Transparent" ToolTip="{Binding PaceHint}">
                             <TextBlock Text="{Binding Remaining}" FontFamily="{StaticResource DisplayFont}"
                                        FontSize="15" FontWeight="SemiBold" Foreground="{Binding Brush}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                            <ProgressBar Style="{StaticResource QuotaBar}" Value="{Binding Percent}"
-                                         Foreground="{Binding Bar}" Margin="0,5,0,0"
-                                         HorizontalAlignment="Stretch" MaxWidth="150"/>
+                            <Grid Margin="0,1,0,0" Height="11" HorizontalAlignment="Stretch" MaxWidth="150">
+                              <ProgressBar Style="{StaticResource QuotaBar}" Value="{Binding Percent}"
+                                           Foreground="{Binding Bar}" VerticalAlignment="Center"/>
+                              <Grid Visibility="{Binding PaceVisibility}" IsHitTestVisible="False">
+                                <Grid.ColumnDefinitions>
+                                  <ColumnDefinition Width="{Binding PaceLeft}"/>
+                                  <ColumnDefinition Width="Auto"/>
+                                  <ColumnDefinition Width="{Binding PaceRight}"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="1" Width="2" Height="10" CornerRadius="1"
+                                        Background="{StaticResource Ink}" VerticalAlignment="Center"/>
+                              </Grid>
+                            </Grid>
                           </StackPanel>
                           <Border Grid.Column="3" Background="{Binding Tint}" CornerRadius="9" Padding="7,3"
                                   HorizontalAlignment="Left" Margin="10,0,0,0" VerticalAlignment="Center">

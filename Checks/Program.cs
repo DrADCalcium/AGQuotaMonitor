@@ -160,6 +160,42 @@ Check("pool label ellipsis fits within eight characters and preserves graphemes"
         new QuotaPoolLabel("甲乙丙丁戊己庚辛", "壬癸子丑寅卯辰…") &&
     QuotaPoolLabel.Wrap("1234567\U0001F680Long continued name").First == "1234567\U0001F680");
 
+var paceMaxAge = TimeSpan.FromMinutes(35);
+var fiveHourBucket = new Bucket("k1", "Gemini Models", "Five Hour Limit Remaining", "5h", null, 0.82, null,
+    now.AddHours(2.5), false, null);
+var weeklyBucket = new Bucket("k2", "Gemini Models", "Weekly Limit Remaining", "weekly", null, 0.482, null,
+    now.AddHours(84), false, null);
+var inferredBucket = new Bucket("k3", "Gemini Models", "Five Hour Limit Remaining", "未披露", null, 0.70, null,
+    now.AddHours(1.25), false, null);
+var rolling14d = new Bucket("k4", "Pool", "Rolling", "14d_rolling", null, 0.50, null,
+    now.AddDays(7), false, null);
+var expiredReset = new Bucket("k5", "Claude", "Weekly Limit Remaining", "weekly", null, 1.0, null,
+    DateTimeOffset.UnixEpoch, false, null);
+var disabledBucket = new Bucket("k6", "Claude", "Weekly", "weekly", null, 0.5, null,
+    now.AddDays(3), true, null);
+var amountOnly = new Bucket("k7", "Credits", "Balance", "monthly", "USD", null, 19.5,
+    now.AddDays(15), false, null);
+var unknownWindow = new Bucket("k8", "Custom", "Mystery Quota", "custom", null, 0.5, null,
+    now.AddHours(2), false, null);
+var skewedReset = new Bucket("k9", "Gemini", "Five Hour", "5h", null, 0.99, null,
+    now.AddHours(5).AddMinutes(2), false, null);
+var outOfRangeReset = new Bucket("k10", "Gemini", "Five Hour", "5h", null, 0.99, null,
+    now.AddDays(2), false, null);
+
+Check("even pace computes remaining fraction for active 5h, weekly, inferred and rolling windows",
+    Math.Abs((QuotaPace.EvenPaceRemaining(fiveHourBucket, now, now, paceMaxAge) ?? -1) - 0.5) < 1e-6 &&
+    Math.Abs((QuotaPace.EvenPaceRemaining(weeklyBucket, now, now, paceMaxAge) ?? -1) - 0.5) < 1e-6 &&
+    Math.Abs((QuotaPace.EvenPaceRemaining(inferredBucket, now, now, paceMaxAge) ?? -1) - 0.25) < 1e-6 &&
+    Math.Abs((QuotaPace.EvenPaceRemaining(rolling14d, now, now, paceMaxAge) ?? -1) - 0.5) < 1e-6);
+Check("even pace is hidden for expired, stale, disabled, amount-only, unknown or inconsistent buckets",
+    QuotaPace.EvenPaceRemaining(expiredReset, now, now, paceMaxAge) is null &&
+    QuotaPace.EvenPaceRemaining(fiveHourBucket, now.AddMinutes(-40), now, paceMaxAge) is null &&
+    QuotaPace.EvenPaceRemaining(disabledBucket, now, now, paceMaxAge) is null &&
+    QuotaPace.EvenPaceRemaining(amountOnly, now, now, paceMaxAge) is null &&
+    QuotaPace.EvenPaceRemaining(unknownWindow, now, now, paceMaxAge) is null &&
+    QuotaPace.EvenPaceRemaining(outOfRangeReset, now, now, paceMaxAge) is null &&
+    QuotaPace.EvenPaceRemaining(skewedReset, now, now, paceMaxAge) == 1.0);
+
 if (File.Exists(AgySource.DefaultPath))
 {
     var blocked = await new AgySource(_ => Task.FromResult(false)).ReadAsync(AgySource.DefaultPath, CancellationToken.None);
